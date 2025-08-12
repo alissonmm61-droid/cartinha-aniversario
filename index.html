@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Feliz Aniversário, Gabriela!</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#ff7ab6;
+      --text:#f7f7fb;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{
+      background: radial-gradient(circle at 20% 20%, rgba(255,122,182,0.08), transparent 20%),
+                  radial-gradient(circle at 80% 80%, rgba(120,108,255,0.06), transparent 20%),
+                  var(--bg);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      color:var(--text);
+    }
+    .card{
+      width:100%;max-width:820px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;padding:36px;box-shadow: 0 10px 30px rgba(2,6,23,0.7);
+      position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03);
+    }
+    h1{font-size:36px;margin:0 0 8px 0;letter-spacing:-0.5px}
+    .name{color:var(--accent);font-weight:700}
+    p.lead{margin:0 0 18px 0;opacity:0.95}
+    .typing{font-family: "Courier New", monospace;background:rgba(255,255,255,0.02);display:inline-block;padding:8px 12px;border-radius:8px}
+    .message{font-size:18px;line-height:1.5;margin-top:18px}
+    .cta{margin-top:22px}
+    .btn{
+      display:inline-block;padding:10px 16px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#7c5cff);color:#071025;
+      text-decoration:none;font-weight:600;box-shadow:0 6px 18px rgba(124,92,255,0.18);
+    }
+
+    /* confetti pieces */
+    .confetti-piece{
+      position:absolute;width:10px;height:14px;opacity:0.95;transform-origin:center;
+      top:-20px;
+      animation:fall linear;
+      border-radius:2px;
+    }
+    @keyframes fall{
+      to { transform: translateY(110vh) rotate(720deg); opacity:0.9 }
+    }
+
+    /* small footer */
+    .footer{position:absolute;right:18px;bottom:12px;font-size:12px;opacity:0.6}
+    /* responsive */
+    @media (max-width:520px){
+      h1{font-size:24px}
+      .card{padding:20px}
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Bloqueio de exibição antes da meia-noite do dia 13/08/2025
+    const liberacao = new Date(2025, 7, 13, 0, 0, 0); // Mês é 0-based (7 = agosto)
+    const agora = new Date();
+
+    if (agora < liberacao) {
+      document.body.innerHTML = `
+        <div style="display:flex;justify-content:center;align-items:center;height:100vh;
+        background:#0f1724;color:white;font-family:sans-serif;text-align:center;padding:20px;">
+          <div>
+            <h1>⏳ Ainda não é hora!</h1>
+            <p>Volte no dia 13 à meia-noite para ver sua surpresa 🎁</p>
+          </div>
+        </div>
+      `;
+    } else {
+      document.body.innerHTML = `
+        <div class="card" id="card">
+          <h1>Feliz Aniversário, <span class="name">Tabir</span>! 🎉</h1>
+          <div class="typing" id="typed">Querida Gabriela,</div>
+
+          <div class="message" id="message" style="display:none">
+            <p>Bom, não sou muito bom com textinhos, mas vamos lá kkkk.
+            Esse ano resolvi fazer uma cartinha virtual, já que você vive dizendo que minha letra parece hieróglifo egípcio (brincadeira kkk).
+            Você é uma pessoa muito especial, inteligente e estilosa — sério, amo seu cabelo e suas roupas.
+            Que seu dia seja lotado de alegria, risadas e momentos inesquecíveis.
+            Você merece todo o carinho e sucesso do mundo!
+            Ah, e espero que me desculpe por ser meio louco às vezes e chato também... tô tentando melhorar, prometo kkk.</p>
+
+            <p>Com muito carinho,<br><strong>de quem te ama muitoooo tinkerbel arabiana</strong></p>
+          </div>
+        </div>
+      `;
+
+      // Depois que o conteúdo for inserido no body, rodamos o script da animação
+      const text = "Tabir, parabéns pelo seu dia! Que seja brilhante e cheio de amor igual você✨";
+      const el = document.getElementById('typed');
+      let i = 0;
+      function typeNext(){
+        if(i < text.length){
+          el.textContent = text.slice(0, i+1);
+          i++;
+          setTimeout(typeNext, 40 + Math.random()*50);
+        } else {
+          setTimeout(()=> {
+            document.getElementById('message').style.display = 'block';
+            launchConfetti(120);
+          }, 600);
+        }
+      }
+      typeNext();
+
+      // confetti generator
+      function launchConfetti(count=80){
+        const card = document.getElementById('card');
+        const colors = ['#ff7ab6','#7c5cff','#ffd166','#66d9ff','#9ef01a','#ff8a4b'];
+        for(let j=0;j<count;j++){
+          const d = document.createElement('div');
+          d.className = 'confetti-piece';
+          const w = 6 + Math.random()*12;
+          d.style.width = w + 'px';
+          d.style.height = (w*1.2) + 'px';
+          d.style.left = Math.random()*100 + '%';
+          d.style.background = colors[Math.floor(Math.random()*colors.length)];
+          d.style.animationDuration = (2 + Math.random()*3) + 's';
+          d.style.transform = `rotate(${Math.random()*360}deg)`;
+          card.appendChild(d);
+          d.addEventListener('animationend', ()=> d.remove());
+        }
+      }
+    }
+  </script>
+</body>
+</html>
