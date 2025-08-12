@@ -18,11 +18,15 @@
                   var(--bg);
       display:flex;align-items:center;justify-content:center;padding:20px;
       color:var(--text);
+      overflow: hidden;
+      position: relative;
     }
     .card{
       width:100%;max-width:820px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
       border-radius:18px;padding:36px;box-shadow: 0 10px 30px rgba(2,6,23,0.7);
       position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03);
+      z-index: 10;
+      background-color: var(--card);
     }
     h1{font-size:36px;margin:0 0 8px 0;letter-spacing:-0.5px}
     .name{color:var(--accent);font-weight:700}
@@ -34,6 +38,14 @@
       display:inline-block;padding:10px 16px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#7c5cff);color:#071025;
       text-decoration:none;font-weight:600;box-shadow:0 6px 18px rgba(124,92,255,0.18);
     }
+    .countdown {
+      font-size: 28px;
+      margin-top: 12px;
+      font-weight: 600;
+      font-family: "Courier New", monospace;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+    }
 
     /* confetti pieces */
     .confetti-piece{
@@ -41,6 +53,8 @@
       top:-20px;
       animation:fall linear;
       border-radius:2px;
+      pointer-events:none;
+      z-index: 15;
     }
     @keyframes fall{
       to { transform: translateY(110vh) rotate(720deg); opacity:0.9 }
@@ -53,25 +67,172 @@
       h1{font-size:24px}
       .card{padding:20px}
     }
+
+    /* canvas for fireworks */
+    #fireworksCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 5;
+    }
   </style>
 </head>
 <body>
   <script>
     // Bloqueio de exibição antes da meia-noite do dia 13/08/2025
-    const liberacao = new Date(2025, 7, 13, 0, 0, 0); // Mês é 0-based (7 = agosto)
+    const liberacao = new Date(2025, 7, 13, 0, 0, 0); // Mês 0-based
     const agora = new Date();
 
+    const btsImages = [
+      'https://i.imgur.com/VxshYxk.jpeg',
+      'https://i.imgur.com/DEwtjqF.jpeg',
+      'https://i.imgur.com/h8kVm0b.gif',
+      'https://i.imgur.com/CwOqVpC.jpeg',
+      'https://i.imgur.com/RgopPH1.gif',
+    ];
+
     if (agora < liberacao) {
+      const imagesHTML = btsImages.map(src =>
+        `<img src="${src}" alt="BTS" style="width:120px; height:auto; margin:8px; border-radius:12px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">`
+      ).join('');
+
       document.body.innerHTML = `
-        <div style="display:flex;justify-content:center;align-items:center;height:100vh;
-        background:#0f1724;color:white;font-family:sans-serif;text-align:center;padding:20px;">
-          <div>
+        <canvas id="fireworksCanvas"></canvas>
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;
+          background:#0f1724;color:white;font-family:sans-serif;text-align:center;padding:20px; position: relative; z-index:10;">
+          <div style="max-width: 600px;">
             <h1>⏳ Ainda não é hora!</h1>
             <p>Volte no dia 13 à meia-noite para ver sua surpresa 🎁</p>
+            <div class="countdown" id="countdown">Calculando...</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center; margin-top:30px;">
+            ${imagesHTML}
           </div>
         </div>
       `;
+
+      // Contador regressivo
+      function updateCountdown(){
+        const now = new Date();
+        let diff = liberacao - now;
+        if(diff <= 0){
+          document.getElementById('countdown').textContent = "Hora liberada! Atualize a página.";
+          clearInterval(countdownInterval);
+          return;
+        }
+        const days = Math.floor(diff / (1000*60*60*24));
+        diff -= days * (1000*60*60*24);
+        const hours = Math.floor(diff / (1000*60*60));
+        diff -= hours * (1000*60*60);
+        const minutes = Math.floor(diff / (1000*60));
+        diff -= minutes * (1000*60);
+        const seconds = Math.floor(diff / 1000);
+
+        document.getElementById('countdown').textContent =
+          `${days}d ${hours.toString().padStart(2,'0')}h:${minutes.toString().padStart(2,'0')}m:${seconds.toString().padStart(2,'0')}s`;
+      }
+      updateCountdown();
+      const countdownInterval = setInterval(updateCountdown, 1000);
+
+      // Confetti (reuso da sua função original)
+      function launchConfetti(count=80){
+        const colors = ['#ff7ab6','#7c5cff','#ffd166','#66d9ff','#9ef01a','#ff8a4b'];
+        for(let j=0;j<count;j++){
+          const d = document.createElement('div');
+          d.className = 'confetti-piece';
+          const w = 6 + Math.random()*12;
+          d.style.width = w + 'px';
+          d.style.height = (w*1.2) + 'px';
+          d.style.left = Math.random()*100 + '%';
+          d.style.background = colors[Math.floor(Math.random()*colors.length)];
+          d.style.animationDuration = (2 + Math.random()*3) + 's';
+          d.style.transform = `rotate(${Math.random()*360}deg)`;
+          document.body.appendChild(d);
+          d.addEventListener('animationend', ()=> d.remove());
+        }
+      }
+      launchConfetti(120);
+
+      // Fireworks effect on canvas
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      let cw, ch;
+      function resize() {
+        cw = canvas.width = window.innerWidth;
+        ch = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Firework particle class
+      class Particle {
+        constructor(x, y, color){
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          this.radius = Math.random()*2 + 1.5;
+          this.alpha = 1;
+          this.speedX = (Math.random() - 0.5) * 6;
+          this.speedY = (Math.random() - 0.5) * 6;
+          this.gravity = 0.05;
+        }
+        update(){
+          this.speedY += this.gravity;
+          this.x += this.speedX;
+          this.y += this.speedY;
+          this.alpha -= 0.02;
+          if(this.alpha < 0) this.alpha = 0;
+        }
+        draw(){
+          ctx.save();
+          ctx.globalAlpha = this.alpha;
+          ctx.beginPath();
+          ctx.fillStyle = this.color;
+          ctx.shadowColor = this.color;
+          ctx.shadowBlur = 8;
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      const fireworks = [];
+      const colors = ['#ff7ab6','#7c5cff','#ffd166','#66d9ff','#9ef01a','#ff8a4b'];
+
+      function createFirework(){
+        const x = Math.random() * cw;
+        const y = Math.random() * ch * 0.6 + ch*0.1; // entre 10% e 70% da tela vertical
+        const color = colors[Math.floor(Math.random()*colors.length)];
+        for(let i=0; i<30; i++){
+          fireworks.push(new Particle(x, y, color));
+        }
+      }
+
+      function animate(){
+        ctx.clearRect(0, 0, cw, ch);
+        for(let i = fireworks.length - 1; i >= 0; i--){
+          const p = fireworks[i];
+          p.update();
+          if(p.alpha <= 0){
+            fireworks.splice(i, 1);
+          } else {
+            p.draw();
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // Cria fogos a cada ~800ms
+      setInterval(createFirework, 800);
+      animate();
+
     } else {
+      const imagesHTML = btsImages.map(src =>
+        `<img src="${src}" alt="BTS" style="width:100px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.4);">`
+      ).join('');
+
       document.body.innerHTML = `
         <div class="card" id="card">
           <h1>Feliz Aniversário, <span class="name">Tabir</span>! 🎉</h1>
@@ -86,6 +247,10 @@
             Ah, e espero que me desculpe por ser meio louco às vezes e chato também... tô tentando melhorar, prometo kkk.</p>
 
             <p>Com muito carinho,<br><strong>de quem te ama muitoooo tinkerbel arabiana</strong></p>
+
+            <div style="margin-top: 30px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+              ${imagesHTML}
+            </div>
           </div>
         </div>
       `;
